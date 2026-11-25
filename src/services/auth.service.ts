@@ -227,9 +227,9 @@ export class AuthService {
 
       const newRefreshToken = jwt.sign(
         payload,
-        process.env.ACCESS_TOKEN_SECRET as string,
+        process.env.REFRESH_TOKEN_SECRET as string,
         {
-          expiresIn: process.env.ACCESS_TOKEN_EXPIRY as StringValue,
+          expiresIn: process.env.REFRESH_TOKEN_EXPIRY as StringValue,
         },
       );
 
