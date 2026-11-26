@@ -3,7 +3,7 @@ import { sendResponse } from "../utils/response.util";
 import { StatusCode } from "../types/response";
 import { getErrorMessage } from "../utils/error";
 import type { BatchService } from "../services/batch.service";
-import type { TCreateBatch } from "../types/batch";
+import type { TCreateBatch, TUpdateBatch } from "../types/batch";
 
 export class BatchController {
   constructor(private batchService: BatchService) {}
@@ -112,7 +112,12 @@ export class BatchController {
         });
       }
 
-      const data = req.body;
+      const date = new Date(req.body.startDate);
+
+      const data: TUpdateBatch = {
+        ...req.body,
+        startDate: date,
+      };
 
       if (!data || Object.keys(data).length === 0) {
         return sendResponse(res, {
