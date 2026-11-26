@@ -1,6 +1,7 @@
 import type { Prisma } from "../../prisma/generated/prisma/client";
 import type { UserJwtPayload } from "../types/auth";
 import type { TCreateCourse, TUpdateCourse } from "../types/course";
+import { paginate } from "../utils/paginate";
 import { prisma } from "../utils/prisma";
 
 export class CourseRepo {
@@ -16,7 +17,7 @@ export class CourseRepo {
     return result;
   }
 
-  public async getAll(search?: string) {
+  public async getAll(search?: string, page: number = 1, perPage: number = 10) {
     const where: Prisma.CourseWhereInput = search
       ? {
           OR: [
@@ -31,14 +32,12 @@ export class CourseRepo {
                 contains: search,
                 mode: "insensitive",
               },
-            }
+            },
           ],
         }
       : {};
 
-    return await prisma.course.findMany({
-      where,
-    });
+    return await paginate(prisma.course, { where }, { page, perPage });
   }
 
   public async update(data: TUpdateCourse, courseid: string) {

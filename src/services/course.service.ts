@@ -12,8 +12,8 @@ export class CourseService {
     return create;
   }
 
-  public async getAll(search?: string) {
-    return await this.courseRepo.getAll(search);
+  public async getAll(search?: string, page: number = 1, perPage: number = 10) {
+    return await this.courseRepo.getAll(search, page, perPage);
   }
 
   public async update(data: TUpdateCourse, courseid: string) {

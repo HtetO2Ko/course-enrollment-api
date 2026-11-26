@@ -72,7 +72,17 @@ export class CourseController {
           ? req.query.search.trim()
           : undefined;
 
-      const result = await this.courseService.getAll(search);
+      const page =
+        typeof req.query.page === "string"
+          ? Math.max(1, parseInt(req.query.page, 10) || 1)
+          : 1;
+
+      const perPage =
+        typeof req.query.perPage === "string"
+          ? Math.min(100, Math.max(1, parseInt(req.query.perPage, 10) || 10))
+          : 10;
+
+      const result = await this.courseService.getAll(search, page, perPage);
 
       return sendResponse(res, {
         data: result,
