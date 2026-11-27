@@ -2,6 +2,7 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 import type { TCreateEnrollment } from "../types/enrollment";
 import type { UserJwtPayload } from "../types/auth";
 import { prisma } from "../utils/prisma";
+import { paginate } from "../utils/paginate";
 
 export class EnrollmentRepo {
   public async create(
@@ -104,5 +105,103 @@ export class EnrollmentRepo {
         enrollmentid,
       },
     });
+  }
+
+  public async getUnapprovedEnrollments(page: number, perPage: number) {
+    return await paginate(
+      prisma.enrollment,
+      {
+        where: {
+          approved: false,
+        },
+      },
+      {
+        page,
+        perPage,
+      },
+      {
+        batch: {
+          include: {
+            course: {
+              select: {
+                courseid: true,
+                title: true,
+                imageURL: true,
+                level: true,
+                fees: true,
+                duration: true,
+              },
+            },
+          },
+        },
+      },
+      {
+        createdAt: "desc",
+      },
+    );
+  }
+
+  public async approveEnrollment(enrollmentid: string) {
+    const result = await prisma.enrollment.updateMany({
+      where: {
+        enrollmentid,
+        approved: false,
+      },
+      data: {
+        approved: true,
+      },
+    });
+
+    if (result.count === 0) {
+      const existingEnrollment = await prisma.enrollment.findUnique({
+        where: {
+          enrollmentid,
+        },
+        select: {
+          enrollmentid: true,
+          approved: true,
+        },
+      });
+
+      if (!existingEnrollment) {
+        return {
+          status: "NOT_FOUND" as const,
+          data: null,
+        };
+      }
+
+      return {
+        status: "ALREADY_APPROVED" as const,
+        data: existingEnrollment,
+      };
+    }
+
+    const enrollment = await prisma.enrollment.findUnique({
+      where: {
+        enrollmentid,
+      },
+      include: {
+        user: true,
+        batch: {
+          include: {
+            course: {
+              select: {
+                courseid: true,
+                title: true,
+                imageURL: true,
+                level: true,
+                fees: true,
+                duration: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return {
+      status: "APPROVED" as const,
+      data: enrollment,
+    };
   }
 }

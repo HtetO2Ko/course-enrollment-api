@@ -10,10 +10,29 @@ const enrollmentRepository = new EnrollmentRepo();
 const enrollmentService = new EnrollmentService(enrollmentRepository);
 const enrollmentController = new EnrollmentController(enrollmentService);
 
-router.use(verifyToken, restrictTo("USER"));
+router.use(verifyToken);
 
-router.post("/create", enrollmentController.create);
-router.get("/my-enrollments", enrollmentController.getMyEnrollments);
-router.delete("/:enrollmentid", enrollmentController.removeMine);
+router.get(
+  "/admin/pending",
+  restrictTo("ADMIN"),
+  enrollmentController.getUnapprovedEnrollments,
+);
+router.patch(
+  "/:enrollmentid/approve",
+  restrictTo("ADMIN"),
+  enrollmentController.approveEnrollment,
+);
+
+router.post("/create", restrictTo("USER"), enrollmentController.create);
+router.get(
+  "/my-enrollments",
+  restrictTo("USER"),
+  enrollmentController.getMyEnrollments,
+);
+router.delete(
+  "/:enrollmentid",
+  restrictTo("USER"),
+  enrollmentController.removeMine,
+);
 
 export default router;

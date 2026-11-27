@@ -16,4 +16,12 @@ export class EnrollmentService {
   async removeMine(enrollmentid: string, userid: string) {
     return this.enrollmentRepo.removeMine(enrollmentid, userid);
   }
+
+  public async getUnapprovedEnrollments(page: number, perPage: number) {
+    return await this.enrollmentRepo.getUnapprovedEnrollments(page, perPage);
+  }
+
+  public async approveEnrollment(enrollmentid: string) {
+    return await this.enrollmentRepo.approveEnrollment(enrollmentid);
+  }
 }
